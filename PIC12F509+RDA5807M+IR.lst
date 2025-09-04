@@ -1,0 +1,690 @@
+
+
+Microchip MPLAB XC8 Assembler V2.50 build 20240725155939 
+                                                                                                           Thu Sep 04 14:33:49 2025
+
+
+     1                           	processor	12F509
+     2                           	pagewidth 132
+     3                           	psect	udata_shr,global,class=COMMON,space=1,delta=1,noexec
+     4                           	psect	udata,global,class=RAM,space=1,delta=1,noexec
+     5                           	psect	udata_bank0,global,class=BANK0,space=1,delta=1,noexec
+     6                           	psect	udata_bank1,global,class=BANK1,space=1,delta=1,noexec
+     7                           	psect	code,global,class=CODE,space=0,delta=2
+     8                           	psect	data,global,class=STRCODE,space=0,delta=2,noexec
+     9                           	psect	CONFIG,global,space=0,delta=1
+    10                           	psect	MyCode,global,class=CODE,space=0,delta=2
+    11                           	psect	idloc,global,abs,ovrld,class=IDLOC,space=5,delta=2,noexec
+    12                           	psect	config,global,abs,ovrld,class=CONFIG,space=4,delta=2,noexec
+    13                           
+    14                           ;==========================================================================
+    15                           ; FILE: PIC12F509+RDA5807M+IR.asm
+    16                           ; CONTENTS: I²C RDA5807M + IR REMOTE Control
+    17                           ; EDITOR: @mit41301
+    18                           ; UPDATED: 01/09/2025
+    19                           ;==========================================================================
+    20      000                     INDF            equ	0
+    21      000                     INDF_INDF_POSN  equ	0
+    22      000                     INDF_INDF_POSITION equ	0
+    23      008                     INDF_INDF_SIZE  equ	8
+    24      008                     INDF_INDF_LENGTH equ	8
+    25      0FF                     INDF_INDF_MASK  equ	255
+    26      001                     TMR0            equ	1
+    27      000                     TMR0_TMR0_POSN  equ	0
+    28      000                     TMR0_TMR0_POSITION equ	0
+    29      008                     TMR0_TMR0_SIZE  equ	8
+    30      008                     TMR0_TMR0_LENGTH equ	8
+    31      0FF                     TMR0_TMR0_MASK  equ	255
+    32      002                     PCL             equ	2
+    33      000                     PCL_PCL_POSN    equ	0
+    34      000                     PCL_PCL_POSITION equ	0
+    35      008                     PCL_PCL_SIZE    equ	8
+    36      008                     PCL_PCL_LENGTH  equ	8
+    37      0FF                     PCL_PCL_MASK    equ	255
+    38      003                     STATUS          equ	3
+    39      000                     STATUS_C_POSN   equ	0
+    40      000                     STATUS_C_POSITION equ	0
+    41      001                     STATUS_C_SIZE   equ	1
+    42      001                     STATUS_C_LENGTH equ	1
+    43      001                     STATUS_C_MASK   equ	1
+    44      001                     STATUS_DC_POSN  equ	1
+    45      001                     STATUS_DC_POSITION equ	1
+    46      001                     STATUS_DC_SIZE  equ	1
+    47      001                     STATUS_DC_LENGTH equ	1
+    48      002                     STATUS_DC_MASK  equ	2
+    49      002                     STATUS_Z_POSN   equ	2
+    50      002                     STATUS_Z_POSITION equ	2
+    51      001                     STATUS_Z_SIZE   equ	1
+    52      001                     STATUS_Z_LENGTH equ	1
+    53      004                     STATUS_Z_MASK   equ	4
+    54      003                     STATUS_nPD_POSN equ	3
+    55      003                     STATUS_nPD_POSITION equ	3
+    56      001                     STATUS_nPD_SIZE equ	1
+    57      001                     STATUS_nPD_LENGTH equ	1
+    58      008                     STATUS_nPD_MASK equ	8
+    59      004                     STATUS_nTO_POSN equ	4
+    60      004                     STATUS_nTO_POSITION equ	4
+    61      001                     STATUS_nTO_SIZE equ	1
+    62      001                     STATUS_nTO_LENGTH equ	1
+    63      010                     STATUS_nTO_MASK equ	16
+    64      005                     STATUS_PA0_POSN equ	5
+    65      005                     STATUS_PA0_POSITION equ	5
+    66      001                     STATUS_PA0_SIZE equ	1
+    67      001                     STATUS_PA0_LENGTH equ	1
+    68      020                     STATUS_PA0_MASK equ	32
+    69      007                     STATUS_GPWUF_POSN equ	7
+    70      007                     STATUS_GPWUF_POSITION equ	7
+    71      001                     STATUS_GPWUF_SIZE equ	1
+    72      001                     STATUS_GPWUF_LENGTH equ	1
+    73      080                     STATUS_GPWUF_MASK equ	128
+    74      000                     STATUS_CARRY_POSN equ	0
+    75      000                     STATUS_CARRY_POSITION equ	0
+    76      001                     STATUS_CARRY_SIZE equ	1
+    77      001                     STATUS_CARRY_LENGTH equ	1
+    78      001                     STATUS_CARRY_MASK equ	1
+    79      002                     STATUS_ZERO_POSN equ	2
+    80      002                     STATUS_ZERO_POSITION equ	2
+    81      001                     STATUS_ZERO_SIZE equ	1
+    82      001                     STATUS_ZERO_LENGTH equ	1
+    83      004                     STATUS_ZERO_MASK equ	4
+    84      004                     FSR             equ	4
+    85      000                     FSR_FSR_POSN    equ	0
+    86      000                     FSR_FSR_POSITION equ	0
+    87      008                     FSR_FSR_SIZE    equ	8
+    88      008                     FSR_FSR_LENGTH  equ	8
+    89      0FF                     FSR_FSR_MASK    equ	255
+    90      005                     OSCCAL          equ	5
+    91      001                     OSCCAL_CAL_POSN equ	1
+    92      001                     OSCCAL_CAL_POSITION equ	1
+    93      007                     OSCCAL_CAL_SIZE equ	7
+    94      007                     OSCCAL_CAL_LENGTH equ	7
+    95      0FE                     OSCCAL_CAL_MASK equ	254
+    96      001                     OSCCAL_CAL0_POSN equ	1
+    97      001                     OSCCAL_CAL0_POSITION equ	1
+    98      001                     OSCCAL_CAL0_SIZE equ	1
+    99      001                     OSCCAL_CAL0_LENGTH equ	1
+   100      002                     OSCCAL_CAL0_MASK equ	2
+   101      002                     OSCCAL_CAL1_POSN equ	2
+   102      002                     OSCCAL_CAL1_POSITION equ	2
+   103      001                     OSCCAL_CAL1_SIZE equ	1
+   104      001                     OSCCAL_CAL1_LENGTH equ	1
+   105      004                     OSCCAL_CAL1_MASK equ	4
+   106      003                     OSCCAL_CAL2_POSN equ	3
+   107      003                     OSCCAL_CAL2_POSITION equ	3
+   108      001                     OSCCAL_CAL2_SIZE equ	1
+   109      001                     OSCCAL_CAL2_LENGTH equ	1
+   110      008                     OSCCAL_CAL2_MASK equ	8
+   111      004                     OSCCAL_CAL3_POSN equ	4
+   112      004                     OSCCAL_CAL3_POSITION equ	4
+   113      001                     OSCCAL_CAL3_SIZE equ	1
+   114      001                     OSCCAL_CAL3_LENGTH equ	1
+   115      010                     OSCCAL_CAL3_MASK equ	16
+   116      005                     OSCCAL_CAL4_POSN equ	5
+   117      005                     OSCCAL_CAL4_POSITION equ	5
+   118      001                     OSCCAL_CAL4_SIZE equ	1
+   119      001                     OSCCAL_CAL4_LENGTH equ	1
+   120      020                     OSCCAL_CAL4_MASK equ	32
+   121      006                     OSCCAL_CAL5_POSN equ	6
+   122      006                     OSCCAL_CAL5_POSITION equ	6
+   123      001                     OSCCAL_CAL5_SIZE equ	1
+   124      001                     OSCCAL_CAL5_LENGTH equ	1
+   125      040                     OSCCAL_CAL5_MASK equ	64
+   126      007                     OSCCAL_CAL6_POSN equ	7
+   127      007                     OSCCAL_CAL6_POSITION equ	7
+   128      001                     OSCCAL_CAL6_SIZE equ	1
+   129      001                     OSCCAL_CAL6_LENGTH equ	1
+   130      080                     OSCCAL_CAL6_MASK equ	128
+   131      006                     GPIO            equ	6
+   132      000                     GPIO_GP0_POSN   equ	0
+   133      000                     GPIO_GP0_POSITION equ	0
+   134      001                     GPIO_GP0_SIZE   equ	1
+   135      001                     GPIO_GP0_LENGTH equ	1
+   136      001                     GPIO_GP0_MASK   equ	1
+   137      001                     GPIO_GP1_POSN   equ	1
+   138      001                     GPIO_GP1_POSITION equ	1
+   139      001                     GPIO_GP1_SIZE   equ	1
+   140      001                     GPIO_GP1_LENGTH equ	1
+   141      002                     GPIO_GP1_MASK   equ	2
+   142      002                     GPIO_GP2_POSN   equ	2
+   143      002                     GPIO_GP2_POSITION equ	2
+   144      001                     GPIO_GP2_SIZE   equ	1
+   145      001                     GPIO_GP2_LENGTH equ	1
+   146      004                     GPIO_GP2_MASK   equ	4
+   147      003                     GPIO_GP3_POSN   equ	3
+   148      003                     GPIO_GP3_POSITION equ	3
+   149      001                     GPIO_GP3_SIZE   equ	1
+   150      001                     GPIO_GP3_LENGTH equ	1
+   151      008                     GPIO_GP3_MASK   equ	8
+   152      004                     GPIO_GP4_POSN   equ	4
+   153      004                     GPIO_GP4_POSITION equ	4
+   154      001                     GPIO_GP4_SIZE   equ	1
+   155      001                     GPIO_GP4_LENGTH equ	1
+   156      010                     GPIO_GP4_MASK   equ	16
+   157      005                     GPIO_GP5_POSN   equ	5
+   158      005                     GPIO_GP5_POSITION equ	5
+   159      001                     GPIO_GP5_SIZE   equ	1
+   160      001                     GPIO_GP5_LENGTH equ	1
+   161      020                     GPIO_GP5_MASK   equ	32
+   162                           
+   163                           	psect	data
+   164      000                     stk_offset      set	0
+   165      000                     auto_size       set	0
+   166                           
+   167                           ; stack_auto defines a symbol /name/_offset which equates to the
+   168                           ; stack offset of the auto object in question
+   169      000                     
+   170                           ; stack_param defines a symbol /name/_offset which equates to the
+   171                           ; stack offset of the parameter object in question
+   172      000                     
+   173                           ; alloc_stack adjusts the SP to allocate space for auto objects
+   174                           ; it also links in to the btemp symbol so that can be used
+   175      000                     
+   176                           ; restore_stack adjusts the SP to remove all auto and parameter
+   177                           ; objects from the stack prior to returning from a function
+   178      000                     
+   179                           ; Some equates not included in the device specific definitions.
+   180                           ;----- OPTION_REG Bits ---------------------------------------------------------
+   181      003                     PSA             equ	3
+   182      005                     T0CS            equ	5
+   183      006                     NOT_GPPU        equ	6
+   184      000                     PS0             equ	0
+   185      001                     PS1             equ	1
+   186      002                     PS2             equ	2
+   187                           
+   188                           ;----- STATUS Bits -------------------------------------------------------------
+   189      000                     C               equ	0
+   190      002                     Z               equ	2
+   191                           
+   192                           ;==========================================================================
+   193                           ; File register usage
+   194                           ;==========================================================================
+   195      007                     iRAM            set	7
+   196                           
+   197                           ;==========================================================================
+   198                           ; cblock iRAM
+   199                           ;==========================================================================
+   200      007                     i               equ	7	; 010h ;Delay variable
+   201      008                     j               equ	8	; 011h ;Delay variable
+   202      009                     bit_count       equ	9	;012h ;Counter of processed bits in I2C
+   203      00A                     i2c_data        equ	10	;013h ;Data to receive/transmit via I2C
+   204      00B                     port            equ	11	;014h ;Helper register to implement I2C
+   205      00C                     ack             equ	12	;015h ;Acknowledgment received from the device
+   206      00D                     volume          equ	13	;016h ;Radio volume level
+   207      00E                     frequency_l     equ	14	;017h ;Frequency low byte
+   208      00F                     frequency_h     equ	15	;018h ;Frequency high byte
+   209                           
+   210                           ;==========================================================================
+   211      010                     _count          equ	16	;019h ;Saved value of the timer
+   212      011                     _byte_count     equ	17	;01Ah ;Counter of processed bytes
+   213      012                     _bit_count      equ	18	;01Bh ;Counter of processed bits
+   214      013                     _ir_data        equ	19	;01Ch ;First IR byte
+   215                           
+   216                           ;==========================================================================
+   217      000                     UNUSE0          equ	0	;INPUT OUTPUT PIN(AVAILABLE)
+   218      001                     UNUSE1          equ	1	;INPUT OUTPUT PIN(AVAILABLE)
+   219      002                     UNUSE2          equ	2	;INPUT OUTPUT PIN(AVAILABLE)
+   220      003                     IRx             equ	3	;INPUT ONLY PIN(IR Rx 38kHz)
+   221      004                     SCL             equ	4	;SCL pin of the I²C Bus
+   222      005                     SDA             equ	5	; Master Clear Enable (MCLR disabled, ((GPIO) and 01Fh), 3 enabled)
+   223                           
+   224                           	psect	CONFIG
+   225                           
+   226                           ;==========================================================================
+   227                           ; Set the configuration word.
+   228                           ;==========================================================================
+   229                           ; Set the configuration ID locations.
+   230                           ;==========================================================================
+   231                           ; DEFAULT STARTING FREQUENCY and VOLUME - Enter your own Frequency
+   232                           ;==========================================================================
+   233                           ;volume_init EQU 0x03 | 0x80; Initial Volume = 3
+   234 ;;;;; volume_init EQU 0x03 | 1<<7 ;0x80; Initial Volume = 3
+   235      083                     volume_init     equ	131	;0x80; Initial Volume = 3
+   236                           
+   237                           ;
+   238      397                     freq            equ	919	; 91.9 MHz
+   239                           
+   240                           ;freq EQU d'943' ; 94.3 MHz
+   241                           ;freq EQU d'1040'; 104.0 MHz
+   242      031                     freqB           equ	49	; BAND = 0 : 87~108 MHz (US/Europe)
+   243                           
+   244 ;;;; freqB EQU (freq - 366) ; BAND = 0 : 87~108 MHz (US/Europe)
+   245 ;;;; freqH EQU (freqB >> 2) ; Frequency = Channel Spacing(kHz) x CHAN + 87.0 MHz
+   246 ;;;; freqL EQU ((freqB&3) << 6); Shift channel selection for matching register 0x03
+   247      00C                     freqH           equ	12	; Frequency = Channel Spacing(kHz) x CHAN + 87.0 MHz
+   248      040                     freqL           equ	64	; Shift channel selection for matching register 0x03
+   249                           
+   250                           	psect	MyCode
+   251      000                     __S0:	
+   252                           ; ORG 0x00
+   253                           
+   254      000  0EFE               	andlw	-2
+   255      001  0025               	movwf	5
+   256      002                     INIT:
+   257      002  0C97               	movlw	-105
+   258      003  0002               	option	;Enable GPIO2 and pull-ups
+   259                           
+   260                           ; MOVLW 0x0F ;Save 0x3F into 'port' register
+   261      004  0C3F               	movlw	63	;Save 0x3F into 'port' register
+   262      005  002B               	movwf	11	;It's used to switch SDA/SCL pins direction
+   263      006  0006               	tris	6	;Set all pins as inputs
+   264      007  0CFF               	movlw	255	;Perform 200 ms delay
+   265      008  098D               	call	DELAY	;to let the power stabilize
+   266                           
+   267                           ;==========================================================================
+   268      009  0CFF               	movlw	255	;Perform 400 ms delay
+   269      00A  098D               	call	DELAY	;to let the power stabilize
+   270      00B  0CFF               	movlw	255	;Perform 600 ms delay
+   271      00C  098D               	call	DELAY	;to let the power stabilize
+   272                           
+   273                           ;
+   274      00D  0CFF               	movlw	255	;Perform 800 ms delay
+   275      00E  098D               	call	DELAY	;to let the power stabilize
+   276                           
+   277                           ;
+   278                           ; MOVLW 0xFF ;Perform 200 ms delay
+   279                           ; CALL DELAY ;to let the power stabilize
+   280                           ; MOVLW 0xFF ;Perform 200 ms delay
+   281                           ; CALL DELAY ;to let the power stabilize
+   282                           ;==========================================================================
+   283      00F  0066               	clrf	6	;Clear GPIO to set all pins to 0
+   284                           
+   285                           ;READ_EEPROM: ;Reading the stored data from EEPROM
+   286      010  0C83               	movlw	131	; 0x83
+   287      011  0C0D               	movlw	13
+   288                           
+   289                           ; movlw 0x40 ;91.90 MHz
+   290      012  0C40               	movlw	64	;91.90 MHz
+   291      013  002E               	movwf	14
+   292                           
+   293                           ; movlw 0x0C ;91.90 MHz
+   294      014  0C0C               	movlw	12	;91.90 MHz
+   295      015  002F               	movwf	15
+   296                           
+   297                           ;
+   298      016  0CC0               	movlw	192	;Implement AND operation between 0xC0
+   299      017  016E               	andwf	14,f	;and 'frequency_l' to clear its last 6 bits
+   300      018  058E               	bsf	14,4	;Set bit 4 (Tune) to adjust the frequency
+   301                           
+   302                           ;START_RADIO: ;Start FM radio
+   303      019  095D               	call	I2C_START	;Issue I2C Start condition
+   304      01A  0C20               	movlw	32	;Radio chip address for sequential writing is 0x20
+   305      01B  0964               	call	I2C_WRITE_BYTE	;Write the radio address via i2C
+   306      01C  0CC0               	movlw	192	;Write high byte into radio register 0x02
+   307                           
+   308                           ; MOVLW 0xD0 ;TEST added to enable BASS
+   309      01D  0964               	call	I2C_WRITE_BYTE
+   310      01E  0C01               	movlw	1	;Write low byte into radio register 0x02
+   311      01F  0964               	call	I2C_WRITE_BYTE
+   312      020  020F               	movf	15,w	;Write high byte into radio register 0x03
+   313      021  0964               	call	I2C_WRITE_BYTE
+   314      022  020E               	movf	14,w	;Write low byte into radio register 0x03
+   315      023  0964               	call	I2C_WRITE_BYTE
+   316      024  0960               	call	I2C_STOP	;Issue I2C Stop condition
+   317      025  0C0F               	movlw	15	;Implement AND operation between 0xC0
+   318      026  016D               	andwf	13,f	;and 'volume' to clear its higher 4 bits
+   319      027  05ED               	bsf	13,7	;Set bit 7 to select correct LNA input
+   320      028  0A30               	goto	SET_VOLUME	;And go to the 'SET_VOLUME' label
+   321      029                     LOOP:
+   322      029                     INCREASE_VOLUME:	
+   323                           ;BUTTONS_LOOP: ;Loop while button is pressed
+   324                           
+   325                           
+   326                           ;Otherwise start 'INCREASE_VOLUME'
+   327      029  02AD               	incf	13,f	;Increment the 'volume' register
+   328      02A  068D               	btfsc	13,4	;If bit 4 becomes set (volume = 0b10010000)
+   329      02B  00ED               	decf	13,f	;then decrement the 'volume' to get 0b10001111
+   330      02C  0A30               	goto	SET_VOLUME	;and go to the 'SET_VOLUME' label
+   331      02D                     DECREASE_VOLUME:
+   332                           
+   333                           ;Decrease the volume here
+   334      02D  00ED               	decf	13,f	;Decrement the 'volume' register
+   335      02E  07ED               	btfss	13,7	;If bit 7 becomes 0 (volume = 0b01111111)
+   336      02F  02AD               	incf	13,f	;then increment the 'volume' to get 0b10000000
+   337      030                     SET_VOLUME:
+   338                           
+   339                           ;Set the radio volume
+   340      030  095D               	call	I2C_START	;Issue I2C start condition
+   341      031  0C22               	movlw	34	;Radio chip address for random writing is 0x22
+   342      032  0964               	call	I2C_WRITE_BYTE	;Write the radio address via I2C
+   343      033  0C05               	movlw	5	;Set the register number to write to (0x05)
+   344      034  0964               	call	I2C_WRITE_BYTE	;And write it via I2C
+   345      035  0C88               	movlw	136	;Set the high byte of 0x05 register (default value)
+   346      036  0964               	call	I2C_WRITE_BYTE	;And write it via i2C
+   347      037  020D               	movf	13,w	;Set the 'volume' as low byte of 0x05 register
+   348      038  0964               	call	I2C_WRITE_BYTE	;And write it via I2C
+   349      039  0960               	call	I2C_STOP	;Issue Stop condition
+   350      03A  0A94               	goto	_LOOP	;And return to the 'LOOP' label
+   351      03B                     CH_UP:	
+   352                           ;CHANNEL_SEEK: ;Here button is released and we check what to do
+   353                           
+   354      03B  095D               	call	I2C_START	;Issue I2C Start condition
+   355      03C  0C20               	movlw	32	;Radio chip address for sequential writing is 0x20
+   356      03D  0964               	call	I2C_WRITE_BYTE	;Write the radio address via I2C
+   357      03E  0CC3               	movlw	195	;Otherwise set 0xC3 as high byte of 0x02 register
+   358      03F  0964               	call	I2C_WRITE_BYTE	;And write it via I2C
+   359      040  0C01               	movlw	1	;Set 0x01 as low byte of 0x02 register
+   360      041  0964               	call	I2C_WRITE_BYTE	;And write it via I2C
+   361      042  0960               	call	I2C_STOP	;Issue I2C Stop condition
+   362      043  0A94               	goto	_LOOP	;And return to the 'LOOP' labe;
+   363      044                     SEEK_DOWN:
+   364                           
+   365                           ;Seek the station down
+   366      044  095D               	call	I2C_START	;ADDEDIssue I2C Start condition
+   367      045  0C20               	movlw	32	;ADDEDRadio chip address for sequential writing is 0x20
+   368      046  0964               	call	I2C_WRITE_BYTE	;ADDEDWrite the radio address via I2C
+   369      047  0CC1               	movlw	193	;Set 0xC1 as high byte of 0x02 register
+   370      048  0964               	call	I2C_WRITE_BYTE	;Ending of previous transaction
+   371      049  0C01               	movlw	1	;Set 0x01 as low byte of 0x02 register
+   372      04A  0964               	call	I2C_WRITE_BYTE	;And write it via I2C
+   373      04B  0960               	call	I2C_STOP	;Issue I2C Stop condition
+   374      04C  0A94               	goto	_LOOP	;And return to the 'LOOP' labe;
+   375      04D                     SDA_HIGH:	
+   376                           ;-------------Helper subroutines---------------
+   377                           
+   378                           
+   379                           ;Set SDA pin high
+   380      04D  05AB               	bsf	11,5	;Set 'sda' bit in the 'port' to make it input
+   381      04E  020B               	movf	11,w	;Copy 'port' into W register
+   382      04F  0006               	tris	6	;And set it as TRISGPIO value
+   383      050  0800               	retlw	0
+   384      051                     SDA_LOW:
+   385                           
+   386                           ;Set SDA pin low
+   387      051  04AB               	bcf	11,5	;Reset 'sda' bit in the 'port' to make it output
+   388      052  020B               	movf	11,w	;Copy 'port' into W register
+   389      053  0006               	tris	6	;And set it as TRISGPIO value
+   390      054  0800               	retlw	0
+   391      055                     SCL_HIGH:
+   392                           
+   393                           ;Set SCL pin high
+   394      055  058B               	bsf	11,4	;Set 'scl' bit in the 'port' to make it input
+   395      056  020B               	movf	11,w	;Copy 'port' into W register
+   396      057  0006               	tris	6	;And set it as TRISGPIO value
+   397      058  0800               	retlw	0
+   398      059                     SCL_LOW:
+   399                           
+   400                           ;Set SCL pin low
+   401      059  048B               	bcf	11,4	;Reset 'scl' bit in the 'port' to make it output
+   402      05A  020B               	movf	11,w	;Copy 'port' into W register
+   403      05B  0006               	tris	6	;And set it as TRISGPIO value
+   404      05C  0800               	retlw	0
+   405      05D                     I2C_START:	
+   406                           ;-------------I2C start condition--------------
+   407                           
+   408      05D  0955               	call	SCL_HIGH	;Set SCL high
+   409      05E  0951               	call	SDA_LOW	;Then set SDA low
+   410      05F  0800               	retlw	0
+   411      060                     I2C_STOP:	
+   412                           ;-------------I2C stop condition---------------
+   413                           
+   414      060  0951               	call	SDA_LOW	;Set SDA low
+   415      061  0955               	call	SCL_HIGH	;Set SCL high
+   416      062  094D               	call	SDA_HIGH	;Then set SDA highs and release the bus
+   417      063  0800               	retlw	0
+   418      064                     I2C_WRITE_BYTE:	
+   419                           ;------------I2C write byte--------------------
+   420                           
+   421      064  002A               	movwf	10	;Load 'i2c_data' from W register
+   422      065  0C08               	movlw	8	;Load value 8 into 'bit_count'
+   423      066  0029               	movwf	9	;to indicate we're going to send 8 bits
+   424      067                     I2C_WRITE_BIT:
+   425                           
+   426                           ;Write single bit to I2C
+   427      067  0959               	call	SCL_LOW	;Set SCL low, now we can change SDA
+   428      068  07EA               	btfss	10,7	;Check the MSB of 'i2c_data'
+   429      069  0A6C               	goto	I2C_WRITE_0	;If it's 0 then go to the 'I2C_WRITE_0' label
+   430      06A                     I2C_WRITE_1:
+   431                           
+   432                           ;Else continue with 'I2C_WRITE_1'
+   433      06A  094D               	call	SDA_HIGH	;Set SDA high
+   434      06B  0A6D               	goto	I2C_SHIFT	;And go to the 'I2C_SHIFT' label
+   435      06C                     I2C_WRITE_0:
+   436      06C  0951               	call	SDA_LOW	;Set SDA low
+   437      06D                     I2C_SHIFT:
+   438      06D  0955               	call	SCL_HIGH	;Set SCL high to start the new pulse
+   439      06E  036A               	rlf	10,f	;Shift 'i2c_data' one bit to the left
+   440      06F  02E9               	decfsz	9,f	;Decrement the 'bit_count' value, check if it's 0
+   441      070  0A67               	goto	I2C_WRITE_BIT	;If not then return to the 'I2C_WRITE_BIT'
+   442      071                     I2C_CHECK_ACK:
+   443                           
+   444                           ;Else check the acknowledgement bit
+   445      071  0959               	call	SCL_LOW	;Set I2C low to end the last pulse
+   446      072  094D               	call	SDA_HIGH	;Set SDA high to release the bus
+   447      073  0955               	call	SCL_HIGH	;Set I2C high to start the new pulse
+   448      074  0206               	movf	6,w	;Copy the GPIO register value into the 'ack'
+   449      075  002C               	movwf	12	;Now bit 'sda' of the 'ack' will contain ACK bit
+   450      076  0959               	call	SCL_LOW	;Set SCL low to end the acknowledgement bit
+   451      077  0800               	retlw	0
+   452      078                     I2C_READ_BYTE:	
+   453                           ;------------I2C read byte--------------------
+   454                           
+   455      078  0C08               	movlw	8	;Load value 8 into 'bit_count'
+   456      079  0029               	movwf	9	;to indicate we're going to receive 8 bits
+   457      07A  006A               	clrf	10	;Clear the 'i2c_data' register
+   458      07B                     I2C_READ_BIT:
+   459                           
+   460                           ;Read single bit from the I2C
+   461      07B  036A               	rlf	10,f	;Shift the 'i2c_data' register one bit to the left
+   462      07C  0959               	call	SCL_LOW	;Set SCL low to prepare for the new bit
+   463      07D  0955               	call	SCL_HIGH	;Set SCL high to read the bit value
+   464      07E  06A6               	btfsc	6,5	;Check the 'sda' bit in the GPIO register
+   465      07F  050A               	bsf	10,0	;if it's 1 then set the LSB of the 'i2c_data'
+   466      080  02E9               	decfsz	9,f	;Decrement the 'bit_count' value, check if it's 0
+   467      081  0A7B               	goto	I2C_READ_BIT	;If not, then return to the 'I2C_READ_BIT'
+   468      082  0959               	call	SCL_LOW	;Set SCL low to end the last pulse
+   469      083  0800               	retlw	0	;Otherwise return from the subroutine
+   470      084                     I2C_ACK:	
+   471                           ;----------I2C send ACK----------------------
+   472                           
+   473      084  0951               	call	SDA_LOW	;Set SDA low to issue ACK condition
+   474      085  0955               	call	SCL_HIGH	;Set SCL high to start the new pulse
+   475      086  0959               	call	SCL_LOW	;Set SCL low to end the pulse
+   476      087  094D               	call	SDA_HIGH	;Set SDA high to release the bus
+   477      088  0800               	retlw	0
+   478      089                     I2C_NACK:	
+   479                           ;----------I2C send NACK----------------------
+   480                           
+   481      089  094D               	call	SDA_HIGH	;Set SDA low to issue NACK condition
+   482      08A  0955               	call	SCL_HIGH	;Set SCL high to start the new pulse
+   483      08B  0959               	call	SCL_LOW	;Set SCL low to end the pulse
+   484      08C  0800               	retlw	0
+   485      08D                     DELAY:	
+   486                           ;-------------Delay subroutine--------------
+   487                           
+   488                           
+   489                           ;Start DELAY subroutine here
+   490      08D  0027               	movwf	7	;Copy the value to the register i
+   491      08E  0028               	movwf	8	;Copy the value to the register j
+   492      08F                     DELAY_LOOP:
+   493                           
+   494                           ;Start delay loop
+   495      08F  02E7               	decfsz	7,f	;Decrement i and check if it is not zero
+   496      090  0A8F               	goto	DELAY_LOOP	;If not, then go to the DELAY_LOOP label
+   497      091  02E8               	decfsz	8,f	;Decrement j and check if it is not zero
+   498      092  0A8F               	goto	DELAY_LOOP	;If not, then go to the DELAY_LOOP label
+   499      093  0800               	retlw	0	;Else return from the subroutine
+   500      094                     _LOOP:	
+   501                           ;==========================================================================
+   502                           ;---IR REMOTE CONTROL 38kHz ROUTINE--------------/[NEC]\-------------------
+   503                           ;==========================================================================
+   504                           
+   505                           
+   506                           ;Main loop of the program
+   507                           ;---------------Wait for the preamble positive pulse---------------------
+   508      094  0666               	btfsc	6,3	;Wait while 'ir' pin goes down
+   509      095  0A94               	goto	_LOOP	;If it's high then return to 'LOOP'
+   510      096  0061               	clrf	1	;Otherwise clear the timer register
+   511      097  0766               	btfss	6,3	;And wait while 'ir' is low
+   512      098  
+                 warning: (2090) fixup overflow storing 0xFFFFFFFF in 2 bytes
+                 0BFF               	goto	($+-1)
+   513      099  0201               	movf	1,w	;Copy the TMR0 value into the W register
+   514      09A  0030               	movwf	16	;and save the value into the 'count' register
+   515      09B  0C1E               	movlw	30	;Load 30 into W (256 us x 32 = 7.7 ms)
+   516      09C  0090               	subwf	16,w	;And subtract W from 'count'
+   517      09D  0703               	btfss	3,0	;If 'count' < 30 (pulse is shorter than 7.7 ms)
+   518      09E  0A94               	goto	_LOOP	;then return to 'LOOP'
+   519      09F  0C2D               	movlw	45	;Load 45 into W (256 us x 45 = 11.5 ms)
+   520      0A0  0090               	subwf	16,w	;And subtract W from 'count'
+   521      0A1  0603               	btfsc	3,0	;If 'count' > 45 (pulse is longer than 8 ms)
+   522      0A2  0A94               	goto	_LOOP	;then return to 'LOOP'
+   523                           
+   524                           ;---------------Check the preamble negative pulse---------------------
+   525      0A3  0061               	clrf	1	;Otherwise clear the timer register
+   526      0A4  0666               	btfsc	6,3	;And wait while 'ir' is high
+   527      0A5  
+                 warning: (2090) fixup overflow storing 0xFFFFFFFF in 2 bytes
+                 0BFF               	goto	($+-1)
+   528      0A6  0201               	movf	1,w	;Copy the TMR0 value into the W register
+   529      0A7  0030               	movwf	16	;and save the value into the 'count' register
+   530      0A8  0C0D               	movlw	13	;Load 15 into W (256 us x 13 = 3.3 ms)
+   531      0A9  0090               	subwf	16,w	;And subtract W from 'count'
+   532      0AA  0703               	btfss	3,0	;If 'count' < 13 (pulse is shorter than 3.3 ms)
+   533      0AB  0A94               	goto	_LOOP	;then return to 'LOOP'
+   534      0AC  0C14               	movlw	20	;Load 20 into W (256 us x 20 = 5.1 ms)
+   535      0AD  0090               	subwf	16,w	;And subtract W from 'count'
+   536      0AE  0603               	btfsc	3,0	;If 'count' > 20 (pulse is longer than 5.1 ms)
+   537      0AF  0A94               	goto	_LOOP	;then return to 'LOOP'
+   538                           
+   539                           ;---------------Receive the command bytes-----------------------------
+   540      0B0  0071               	clrf	17	;Clear the 'byte_count' register
+   541      0B1  0C13               	movlw	19	;Load the address of the 'ir_data' into W
+   542      0B2  0024               	movwf	4	;and save it to the indirect pointer register
+   543      0B3                     _RECEIVE_BYTE:
+   544      0B3  0072               	clrf	18	;Clear the 'bit_count' register
+   545      0B4  0060               	clrf	0	;Clear the indirectly addressed register
+   546      0B5                     _RECEIVE_BIT:
+   547      0B5  0320               	rrf	0,f	;Shift the INDF register to the right
+   548                           
+   549                           ;---------------Receive the positive pulse of the bit-----------------
+   550      0B6  0061               	clrf	1	;Otherwise clear the timer register
+   551      0B7  0766               	btfss	6,3	;And wait while 'ir' is low
+   552      0B8  
+                 warning: (2090) fixup overflow storing 0xFFFFFFFF in 2 bytes
+                 0BFF               	goto	($+-1)
+   553      0B9  0201               	movf	1,w	;Copy the TMR0 value into the W register
+   554      0BA  0030               	movwf	16	;and save the value into the 'count' register
+   555      0BB  0C01               	movlw	1	;Load 1 into W (256 us x 1 = 0.26 ms)
+   556      0BC  0090               	subwf	16,w	;And subtract W from 'count'
+   557      0BD  0703               	btfss	3,0	;If 'count' < 1 (pulse is shorter than 0.26 ms)
+   558      0BE  0A94               	goto	_LOOP	;then return to 'LOOP'
+   559      0BF  0C03               	movlw	3	;Load 3 into W (256 us x 3 = 0.77 ms)
+   560      0C0  0090               	subwf	16,w	;And subtract W from 'count'
+   561      0C1  0603               	btfsc	3,0	;If 'count' > 3 (pulse is longer than 0.77 ms)
+   562      0C2  0A94               	goto	_LOOP	;then return to 'LOOP'
+   563                           
+   564                           ;---------------Receive the negative pulse of the bit-----------------
+   565      0C3  0061               	clrf	1	;Otherwise clear the timer register
+   566      0C4  0666               	btfsc	6,3	;And wait while 'ir' is high
+   567      0C5  
+                 warning: (2090) fixup overflow storing 0xFFFFFFFF in 2 bytes
+                 0BFF               	goto	($+-1)
+   568      0C6  0201               	movf	1,w	;Copy the TMR0 value into the W register
+   569      0C7  0030               	movwf	16	;and save the value into the 'count' register
+   570      0C8  0C04               	movlw	4	;
+   571      0C9  0090               	subwf	16,w	;And subtract W from 'count'
+   572      0CA  0703               	btfss	3,0	;If 'count' < 4 (pulse is shorter than 1.1 ms)
+   573      0CB  0AD1               	goto	_NEXT_BIT	;then go to the 'NEXT_BIT' label
+   574      0CC  0C08               	movlw	8	;Load 8 into W (256 us x 8 = 2 ms)
+   575      0CD  0090               	subwf	16,w	;And subtract W from 'count'
+   576      0CE  0603               	btfsc	3,0	;If 'count' > 8 (pulse is longer than 2 ms)
+   577      0CF  0A94               	goto	_LOOP	;then go to the 'LOOP' label
+   578      0D0  05E0               	bsf	0,7	;Set the MSB of the INDF register
+   579      0D1                     _NEXT_BIT:
+   580      0D1  02B2               	incf	18,f	;Increment the 'bit_count' register
+   581      0D2  0772               	btfss	18,3	;Check if 'bit_count' becomes 8
+   582      0D3  0AB5               	goto	_RECEIVE_BIT	;If it's not, then return to 'RECEIVE_BIT' label
+   583      0D4  02B1               	incf	17,f	;Increment the 'byte_count' register
+   584      0D5  0651               	btfsc	17,2	;Check if 'byte_count' becomes 4
+   585      0D6  0AD9               	goto	_CHECK_DATA	;If it is then go to 'CHECK_DATA' label
+   586      0D7  02A4               	incf	4,f	;Increment the indirect addressing pointer
+   587      0D8  0AB3               	goto	_RECEIVE_BYTE	;and go to 'RECEIVE_BYTE' label
+   588      0D9                     _CHECK_DATA:
+   589      0D9  0254               	comf	20,w	;Negate the second received byte
+   590      0DA  0193               	xorwf	19,w	;And implement the XOR between 1st and 2nd bytes
+   591      0DB  0743               	btfss	3,2	;If the result is not 0 (bytes are not equal)
+   592      0DC  0A94               	goto	_LOOP	;Then return to the 'LOOP' label
+   593      0DD  0256               	comf	22,w	;Negate the fourth received byte
+   594      0DE  0195               	xorwf	21,w	;And implement the XOR between 3rd and 4th bytes
+   595      0DF  0743               	btfss	3,2	;If the result is not 0 (bytes are not equal)
+   596      0E0  0A94               	goto	_LOOP	;Then return to the 'LOOP' label
+   597      0E1  0C05               	movlw	5	;Check the VOL- button (code 0x05)
+   598      0E2  0195               	xorwf	21,w	;If command is not 0x05
+   599      0E3  0743               	btfss	3,2
+   600      0E4  0A02               	goto	($+2)	;then skip the next line
+   601      0E5  0A2D               	goto	DECREASE_VOLUME
+   602      0E6  0C06               	movlw	6	;Check the VOL+ button (code 0x06)
+   603      0E7  0195               	xorwf	21,w	;If command is not 0x06
+   604      0E8  0743               	btfss	3,2
+   605      0E9  0A02               	goto	($+2)	;then skip the next line
+   606      0EA  0A29               	goto	INCREASE_VOLUME
+   607      0EB  0C02               	movlw	2	;Check the << CH- button (code 0x02)
+   608      0EC  0195               	xorwf	21,w	;If command is not 0x02
+   609      0ED  0743               	btfss	3,2
+   610      0EE  0A02               	goto	($+2)	;then skip the next line
+   611      0EF  0A44               	goto	SEEK_DOWN
+   612      0F0  0C03               	movlw	3	;Check the W button (code 0x03)
+   613      0F1  0195               	xorwf	21,w	;If command is not 0x03
+   614      0F2  0743               	btfss	3,2
+   615      0F3  0A02               	goto	($+2)	;$+2 ;then skip the next three lines
+   616      0F4  0A3B               	goto	CH_UP	;
+   617      0F5  0A94               	goto	_LOOP	;and go to the 'SET_OUTPUT' label
+   618                           
+   619                           	psect	idloc
+   620                           
+   621                           ;Config register IDLOC0 @ 0x400
+   622                           ;	using specified literal value
+   623      400                     	org	1024
+   624      400  0FFF               	dw	4095
+   625                           
+   626                           ;Config register IDLOC1 @ 0x401
+   627                           ;	using specified literal value
+   628      401                     	org	1025
+   629      401  0FF5               	dw	4085
+   630                           
+   631                           ;Config register IDLOC2 @ 0x402
+   632                           ;	using specified literal value
+   633      402                     	org	1026
+   634      402  0FF0               	dw	4080
+   635                           
+   636                           ;Config register IDLOC3 @ 0x403
+   637                           ;	using specified literal value
+   638      403                     	org	1027
+   639      403  0FF9               	dw	4089
+   640                           
+   641                           	psect	config
+   642                           
+   643                           ;Config register CONFIG @ 0xFFF
+   644                           ;	Oscillator Selection bits
+   645                           ;	OSC = IntRC, internal RC oscillator
+   646                           ;	Watchdog Timer Enable bit
+   647                           ;	WDT = OFF, WDT disabled
+   648                           ;	Code Protection bit
+   649                           ;	CP = OFF, Code protection off
+   650                           ;	GP3/MCLR Pin Function Select bit
+   651                           ;	MCLRE = OFF, GP3/MCLR pin function is digital input, MCLR internally tied to VDD
+   652      FFF                     	org	4095
+   653      FFF  0FEA               	dw	4074
+
+
+Microchip Technology PIC Macro Assembler V2.50 build 20240725155939 
+Symbol Table                                                                                               Thu Sep 04 14:33:49 2025
+
+                    C 0000                      Z 0002                      i 0007                      j 0008  
+                  FSR 0004                    SDA 0005                    SCL 0004                    PSA 0003  
+                  IRx 0003                    ack 000C                   T0CS 0005                   INDF 0000  
+                 GPIO 0006                   INIT 0002                   LOOP 0029                   TMR0 0001  
+                 __S0 0000                   freq 0397                   port 000B                  DELAY 008D  
+                CH_UP 003B                  _LOOP 0094        INCREASE_VOLUME 0029                  freqB 0031  
+                freqH 000C                  freqL 0040      GPIO_GP0_POSITION 0000      GPIO_GP1_POSITION 0001  
+    GPIO_GP2_POSITION 0002                 OSCCAL 0005      GPIO_GP3_POSITION 0003                 STATUS 0003  
+    GPIO_GP4_POSITION 0004      GPIO_GP5_POSITION 0005                 _count 0010                 volume 000D  
+              I2C_ACK 0084          I2C_CHECK_ACK 0071                SDA_LOW 0051                SCL_LOW 0059  
+           DELAY_LOOP 008F          I2C_READ_BYTE 0078          I2C_WRITE_BIT 0067               I2C_NACK 0089  
+             I2C_STOP 0060            I2C_WRITE_0 006C            I2C_WRITE_1 006A               SDA_HIGH 004D  
+             SCL_HIGH 0055               NOT_GPPU 0006             SET_VOLUME 0030               i2c_data 000A  
+          _byte_count 0011               _ir_data 0013        DECREASE_VOLUME 002D         I2C_WRITE_BYTE 0064  
+        _RECEIVE_BYTE 00B3              I2C_SHIFT 006D              I2C_START 005D            frequency_h 000F  
+          frequency_l 000E           I2C_READ_BIT 007B              SEEK_DOWN 0044             _bit_count 0012  
+            _NEXT_BIT 00D1            _CHECK_DATA 00D9           _RECEIVE_BIT 00B5            volume_init 0083  
+            bit_count 0009  
